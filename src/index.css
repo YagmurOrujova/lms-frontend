@@ -1,2 +1,104 @@
 @import "tailwindcss";
-@plugin "daisyui";
+
+/* Hazır temaları söndür, yalnız öz temamız qalsın */
+@plugin "daisyui" {
+    themes: false;
+}
+
+/* LMS-in öz teması: qara fon, lila əsas rəng, qırmızı detallar */
+@plugin "daisyui/theme" {
+    name: "lms-dark";
+    default: true;
+    prefersdark: true;
+    color-scheme: dark;
+
+    /* Fon və mətn: qara */
+    --color-base-100: oklch(17% 0.02 295);
+    --color-base-200: oklch(12% 0.015 295);
+    --color-base-300: oklch(8% 0.01 295);
+    --color-base-content: oklch(95% 0.02 300);
+
+    /* Əsas rəng: lila */
+    --color-primary: oklch(72% 0.17 305);
+    --color-primary-content: oklch(18% 0.04 305);
+
+    /* İkinci rəng: bənövşəyi (lilanın tünd tonu) */
+    --color-secondary: oklch(55% 0.22 300);
+    --color-secondary-content: oklch(98% 0.01 300);
+
+    /* Detallar: təmiz, dərin qırmızı */
+    --color-accent: oklch(55% 0.24 29);
+    --color-accent-content: oklch(98% 0.01 29);
+
+    /* Neytral */
+    --color-neutral: oklch(25% 0.04 295);
+    --color-neutral-content: oklch(92% 0.02 300);
+
+    /* Vəziyyət rəngləri */
+    --color-info: oklch(70% 0.12 240);
+    --color-info-content: oklch(18% 0.03 240);
+    --color-success: oklch(70% 0.15 150);
+    --color-success-content: oklch(18% 0.03 150);
+    --color-warning: oklch(80% 0.15 85);
+    --color-warning-content: oklch(20% 0.03 85);
+    --color-error: oklch(55% 0.24 29);
+    --color-error-content: oklch(98% 0.01 29);
+
+    /* Künclərin yumrulğu və ölçülər */
+    --radius-selector: 1rem;
+    --radius-field: 0.75rem;
+    --radius-box: 1.25rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 1;
+    --noise: 0;
+}
+
+/* Saytın əsas şrifti */
+@theme {
+    --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Bütün səhifənin fonu: qara + yumşaq lila, qırmızı, bənövşəyi işıqlar */
+@layer base {
+    body {
+        background-color: var(--color-base-200);
+        background-image:
+                radial-gradient(55rem 35rem at 0% -10%, oklch(72% 0.17 305 / 0.18), transparent 60%),
+                radial-gradient(45rem 30rem at 100% 0%, oklch(55% 0.24 29 / 0.10), transparent 60%),
+                radial-gradient(60rem 40rem at 50% 115%, oklch(55% 0.22 300 / 0.14), transparent 60%);
+        background-attachment: fixed;
+    }
+}
+
+/* Lila → bənövşəyi → qırmızı keçidli yazı */
+@utility text-gradient {
+    background-image: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-accent));
+    background-clip: text;
+    color: transparent;
+}
+
+/* Yarımşəffaf "şüşə" panel */
+@utility glass-panel {
+    background-color: oklch(17% 0.02 295 / 0.55);
+    backdrop-filter: blur(16px);
+    border: 1px solid oklch(72% 0.17 305 / 0.15);
+}
+
+/* Kartın üstünə gələndə azca qalxsın və lila parıltı versin */
+@utility card-hover {
+    transition: transform 200ms ease, box-shadow 200ms ease;
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px -12px oklch(72% 0.17 305 / 0.45);
+    }
+}
+
+/* Düymənin üstünə gələndə lila parıltı */
+@utility btn-glow {
+    transition: box-shadow 200ms ease;
+    &:hover {
+        box-shadow: 0 0 24px oklch(72% 0.17 305 / 0.55);
+    }
+}

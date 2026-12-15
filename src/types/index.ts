@@ -2,6 +2,23 @@
 export type Role = 'STUDENT' | 'TEACHER' | 'ADMIN'
 export type Level = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED'
 
+// Qeydiyyatda ADMIN seçmək olmaz (backend 400 qaytarır)
+export type RegisterRole = Exclude<Role, 'ADMIN'>
+
+// POST /api/auth/login body
+export interface LoginRequest {
+    email: string
+    password: string
+}
+
+// POST /api/auth/register body
+export interface RegisterRequest {
+    fullName: string
+    email: string
+    password: string
+    role: RegisterRole
+}
+
 // POST /api/auth/login və /register cavabı
 export interface AuthResponse {
     token: string

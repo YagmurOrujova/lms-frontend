@@ -2,7 +2,13 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query'
 import type { RootState } from '../../app/store'
 import { logout } from '../auth/authSlice'
-import type { CategoryResponse, CourseResponse } from '../../types'
+import type {
+    AuthResponse,
+    CategoryResponse,
+    CourseResponse,
+    LoginRequest,
+    RegisterRequest,
+} from '../../types'
 
 // Bütün sorğuların ortaq ayarı
 const rawBaseQuery = fetchBaseQuery({
@@ -34,11 +40,32 @@ export const apiSlice = createApi({
     baseQuery: baseQueryWithLogout,
     tagTypes: ['Course', 'Category', 'Section', 'Lesson', 'Enrollment', 'Progress', 'Review', 'User', 'Stats'],
     endpoints: (builder) => ({
+        // ---------- Auth ----------
+        // POST /api/auth/login
+        login: builder.mutation<AuthResponse, LoginRequest>({
+            query: (body) => ({
+                url: '/api/auth/login',
+                method: 'POST',
+                body,
+            }),
+        }),
+        // POST /api/auth/register
+        register: builder.mutation<AuthResponse, RegisterRequest>({
+            query: (body) => ({
+                url: '/api/auth/register',
+                method: 'POST',
+                body,
+            }),
+        }),
+
+        // ---------- Courses ----------
         // GET /api/courses
         getCourses: builder.query<CourseResponse[], void>({
             query: () => '/api/courses',
             providesTags: ['Course'],
         }),
+
+        // ---------- Categories ----------
         // GET /api/categories
         getCategories: builder.query<CategoryResponse[], void>({
             query: () => '/api/categories',
@@ -47,4 +74,9 @@ export const apiSlice = createApi({
     }),
 })
 
-export const { useGetCoursesQuery, useGetCategoriesQuery } = apiSlice
+export const {
+    useLoginMutation,
+    useRegisterMutation,
+    useGetCoursesQuery,
+    useGetCategoriesQuery,
+} = apiSlice
