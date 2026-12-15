@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react'
 import { useAppDispatch } from '../../app/hooks'
 import { useLoginMutation } from '../api/apiSlice'
@@ -16,6 +16,10 @@ function LoginPage() {
     const [login, { isLoading, error }] = useLoginMutation()
     const dispatch = useAppDispatch()
     const navigate = useNavigate()
+    const location = useLocation()
+
+    // ProtectedRoute bizi bura göndəribsə, getmək istədiyimiz ünvan buradadır
+    const from = (location.state as { from?: string } | null)?.from ?? '/'
 
     const fieldErrors = getFieldErrors(error)
     const hasFieldErrors = Object.keys(fieldErrors).length > 0
@@ -25,7 +29,7 @@ function LoginPage() {
         try {
             const result = await login({ email, password }).unwrap()
             dispatch(setCredentials(result))
-            navigate('/')
+            navigate(from, { replace: true })
         } catch {
             // Xəta mesajı aşağıda "error"-dan göstərilir
         }
