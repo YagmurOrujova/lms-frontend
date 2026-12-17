@@ -1,55 +1,89 @@
+import { useState } from 'react'
+import { SearchX } from 'lucide-react'
 import { useGetCategoriesQuery, useGetCoursesQuery } from '../api/apiSlice'
+import { useDebounce } from '../../app/useDebounce'
+import HeroSection from './HeroSection'
+import CourseCard from './CourseCard'
+import CourseFilterBar from './CourseFilterBar'
+import { initialFilters, toCourseFilters } from './courseFilters'
+import type { FilterState } from './courseFilters'
 
 function CourseListPage() {
-    const {
-        data: categories,
-        isLoading: categoriesLoading,
-        isError: categoriesError,
-    } = useGetCategoriesQuery()
+    const [filterState, setFilterState] = useState<FilterState>(initialFilters)
+    const debouncedKeyword = useDebounce(filterState.keyword.trim())
 
+    const { data: categories } = useGetCategoriesQuery()
+    const { data: allCourses } = useGetCoursesQuery({})
     const {
         data: courses,
-        isLoading: coursesLoading,
-        isError: coursesError,
-    } = useGetCoursesQuery()
+        isLoading,
+        isFetching,
+        isError,
+    } = useGetCoursesQuery(toCourseFilters(filterState, debouncedKeyword))
+
+    const courseCount = allCourses?.length ?? 0
+    const categoryCount = categories?.length ?? 0
+    const freeCount = allCourses?.filter((course) => course.price === 0).length ?? 0
+
+    const resetFilters = () => setFilterState(initialFilters)
 
     return (
-        <div className="max-w-2xl mx-auto space-y-6">
-            <h1 className="text-3xl font-bold">Courses</h1>
+        <div className="space-y-12">
+            <HeroSection courseCount={courseCount} categoryCount={categoryCount} freeCount={freeCount} />
 
-            <div className="card bg-base-100 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title">Categories</h2>
-                    {categoriesLoading && <span className="loading loading-spinner"></span>}
-                    {categoriesError && <div className="alert alert-error">Could not load categories</div>}
-                    {categories && categories.length === 0 && <p>No categories yet.</p>}
-                    <ul className="list-disc list-inside">
-                        {categories?.map((category) => (
-                            <li key={category.id}>{category.name}</li>
-                        ))}
-                    </ul>
+            <section className="space-y-6">
+                <div className="flex items-end justify-between gap-4">
+                    <div>
+                        <h2 className="text-3xl font-extrabold">
+                            Explore courses<span className="text-accent">.</span>
+                        </h2>
+                        <p className="mt-1 text-sm opacity-70">Find the right course for your next step</p>
+                    </div>
+                    {courses && (
+                        <span className="text-sm opacity-70">
+              {courses.length} {courses.length === 1 ? 'course' : 'courses'}
+            </span>
+                    )}
                 </div>
-            </div>
 
-            <div className="card bg-base-100 shadow-xl">
-                <div className="card-body">
-                    <h2 className="card-title">All courses</h2>
-                    {coursesLoading && <span className="loading loading-spinner"></span>}
-                    {coursesError && <div className="alert alert-error">Could not load courses</div>}
-                    {courses && courses.length === 0 && <p>No courses yet.</p>}
-                    <ul className="space-y-2">
-                        {courses?.map((course) => (
-                            <li key={course.id} className="border-b border-base-300 pb-2">
-                                <p className="font-semibold">{course.title}</p>
-                                <p className="text-sm">
-                                    {course.teacherName} · {course.level} ·{' '}
-                                    {course.price === 0 ? 'Free' : `$${course.price}`}
-                                </p>
-                            </li>
+                <CourseFilterBar
+                    value={filterState}
+                    categories={categories ?? []}
+                    onChange={setFilterState}
+                    onReset={resetFilters}
+                />
+
+                {isError && (
+                    <div role="alert" className="alert alert-error alert-soft">
+                        <span>Could not load courses. Please try again in a minute.</span>
+                    </div>
+                )}
+
+                <div
+                    className={`grid gap-6 sm:grid-cols-2 lg:grid-cols-3 transition-opacity ${
+                        isFetching && !isLoading ? 'opacity-50' : ''
+                    }`}
+                >
+                    {isLoading &&
+                        Array.from({ length: 6 }).map((_, index) => (
+                            <div key={index} className="skeleton h-80 rounded-box" />
                         ))}
-                    </ul>
+                    {courses?.map((course) => (
+                        <CourseCard key={course.id} course={course} />
+                    ))}
                 </div>
-            </div>
+
+                {courses && courses.length === 0 && (
+                    <div className="text-center py-16 space-y-3">
+                        <SearchX className="w-12 h-12 mx-auto opacity-40" />
+                        <p className="text-lg font-semibold">No courses found</p>
+                        <p className="text-sm opacity-70">Try another search or remove some filters.</p>
+                        <button type="button" className="btn btn-primary btn-sm btn-glow" onClick={resetFilters}>
+                            Reset filters
+                        </button>
+                    </div>
+                )}
+            </section>
         </div>
     )
 }

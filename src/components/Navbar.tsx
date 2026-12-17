@@ -25,7 +25,6 @@ function Navbar() {
         navigate('/')
     }
 
-    // Adın baş hərfləri: "Teacher One" → "TO"
     const initials = (fullName ?? '')
         .split(' ')
         .map((part) => part[0])
@@ -33,11 +32,9 @@ function Navbar() {
         .slice(0, 2)
         .toUpperCase()
 
-    // Aktiv səhifənin linki lila rəngdə olsun
     const linkClass = ({ isActive }: { isActive: boolean }) =>
         isActive ? 'text-primary font-semibold' : ''
 
-    // Rola görə menyu (həm böyük ekranda, həm mobil menyuda)
     const menuItems = (
         <>
             <li>
@@ -75,8 +72,7 @@ function Navbar() {
 
     return (
         <header className="sticky top-0 z-50 glass-panel">
-            <div className="navbar container mx-auto px-4">
-                {/* Sol: mobil menyu düyməsi + loqo */}
+            <div className="navbar w-full max-w-7xl mx-auto px-4">
                 <div className="navbar-start gap-1">
                     <div className="dropdown">
                         <div tabIndex={0} role="button" className="btn btn-ghost btn-square lg:hidden" aria-label="Open menu">
@@ -94,12 +90,10 @@ function Navbar() {
                     </Link>
                 </div>
 
-                {/* Orta: böyük ekranda menyu */}
                 <div className="navbar-center hidden lg:flex">
                     <ul className="menu menu-horizontal gap-1">{menuItems}</ul>
                 </div>
 
-                {/* Sağ: istifadəçi və ya Login/Register */}
                 <div className="navbar-end gap-2">
                     {token ? (
                         <>

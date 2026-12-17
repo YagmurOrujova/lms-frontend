@@ -50,6 +50,16 @@ export interface CourseResponse {
     reviewCount: number
 }
 
+// GET /api/courses üçün axtarış və filtrlər (hamısı ixtiyari)
+export interface CourseFilters {
+    keyword?: string
+    categoryId?: number
+    level?: Level
+    minPrice?: number
+    maxPrice?: number
+    minRating?: number
+}
+
 // Backend-in GlobalExceptionHandler-dən gələn xəta forması
 export interface ApiError {
     status: number

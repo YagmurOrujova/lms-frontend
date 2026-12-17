@@ -5,6 +5,7 @@ import { logout } from '../auth/authSlice'
 import type {
     AuthResponse,
     CategoryResponse,
+    CourseFilters,
     CourseResponse,
     LoginRequest,
     RegisterRequest,
@@ -35,6 +36,13 @@ const baseQueryWithLogout: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
     return result
 }
 
+// Boş filtrləri (undefined, '') sorğudan çıxart
+function toQueryParams(filters: CourseFilters) {
+    return Object.fromEntries(
+        Object.entries(filters).filter(([, value]) => value !== undefined && value !== ''),
+    )
+}
+
 export const apiSlice = createApi({
     reducerPath: 'api',
     baseQuery: baseQueryWithLogout,
@@ -59,9 +67,12 @@ export const apiSlice = createApi({
         }),
 
         // ---------- Courses ----------
-        // GET /api/courses
-        getCourses: builder.query<CourseResponse[], void>({
-            query: () => '/api/courses',
+        // GET /api/courses?keyword=...&categoryId=...
+        getCourses: builder.query<CourseResponse[], CourseFilters>({
+            query: (filters) => ({
+                url: '/api/courses',
+                params: toQueryParams(filters),
+            }),
             providesTags: ['Course'],
         }),
 
