@@ -10,6 +10,7 @@ import type {
     EnrollmentResponse,
     LessonResponse,
     LoginRequest,
+    ProgressResponse,
     RegisterRequest,
     ReviewRequest,
     ReviewResponse,
@@ -84,6 +85,17 @@ export const apiSlice = createApi({
             query: (sectionId) => `/api/sections/${sectionId}/lessons`,
             providesTags: ['Lesson'],
         }),
+        getLessonsBySections: builder.query<LessonResponse[], number[]>({
+            async queryFn(sectionIds, _api, _extraOptions, baseQuery) {
+                const results = await Promise.all(sectionIds.map((sectionId) => baseQuery(`/api/sections/${sectionId}/lessons`)))
+                const failed = results.find((result) => result.error)
+                if (failed?.error) {
+                    return { error: failed.error }
+                }
+                return { data: results.flatMap((result) => result.data as LessonResponse[]) }
+            },
+            providesTags: ['Lesson'],
+        }),
 
         getCategories: builder.query<CategoryResponse[], void>({
             query: () => '/api/categories',
@@ -100,6 +112,22 @@ export const apiSlice = createApi({
                 method: 'POST',
             }),
             invalidatesTags: ['Enrollment', 'Lesson'],
+        }),
+
+        getProgress: builder.query<ProgressResponse, number>({
+            query: (enrollmentId) => `/api/enrollments/${enrollmentId}/progress`,
+            providesTags: ['Progress'],
+        }),
+        getCompletedLessons: builder.query<number[], number>({
+            query: (enrollmentId) => `/api/enrollments/${enrollmentId}/completed-lessons`,
+            providesTags: ['Progress'],
+        }),
+        completeLesson: builder.mutation<ProgressResponse, { enrollmentId: number; lessonId: number }>({
+            query: ({ enrollmentId, lessonId }) => ({
+                url: `/api/enrollments/${enrollmentId}/lessons/${lessonId}/complete`,
+                method: 'POST',
+            }),
+            invalidatesTags: ['Progress', 'Enrollment'],
         }),
 
         getCourseReviews: builder.query<ReviewResponse[], number>({
@@ -124,9 +152,13 @@ export const {
     useGetCourseQuery,
     useGetCourseSectionsQuery,
     useGetSectionLessonsQuery,
+    useGetLessonsBySectionsQuery,
     useGetCategoriesQuery,
     useGetStudentEnrollmentsQuery,
     useEnrollMutation,
+    useGetProgressQuery,
+    useGetCompletedLessonsQuery,
+    useCompleteLessonMutation,
     useGetCourseReviewsQuery,
     useCreateReviewMutation,
 } = apiSlice

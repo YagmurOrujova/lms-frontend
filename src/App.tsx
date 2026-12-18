@@ -8,6 +8,7 @@ import RegisterPage from './features/auth/RegisterPage'
 import GuestRoute from './features/auth/GuestRoute'
 import ProtectedRoute from './features/auth/ProtectedRoute'
 import MyCoursesPage from './features/learning/MyCoursesPage'
+import LearnPage from './features/learning/LearnPage'
 import TeacherDashboard from './features/teacher/TeacherDashboard'
 import AdminDashboard from './features/admin/AdminDashboard'
 
@@ -21,6 +22,10 @@ function App() {
                 <Route element={<GuestRoute />}>
                     <Route path="login" element={<LoginPage />} />
                     <Route path="register" element={<RegisterPage />} />
+                </Route>
+
+                <Route element={<ProtectedRoute />}>
+                    <Route path="learn/:courseId" element={<LearnPage />} />
                 </Route>
 
                 <Route element={<ProtectedRoute roles={['STUDENT']} />}>
