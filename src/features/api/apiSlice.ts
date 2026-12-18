@@ -7,11 +7,15 @@ import type {
     CategoryResponse,
     CourseFilters,
     CourseResponse,
+    EnrollmentResponse,
+    LessonResponse,
     LoginRequest,
     RegisterRequest,
+    ReviewRequest,
+    ReviewResponse,
+    SectionResponse,
 } from '../../types'
 
-// Bütün sorğuların ortaq ayarı
 const rawBaseQuery = fetchBaseQuery({
     baseUrl: import.meta.env.VITE_API_URL,
     prepareHeaders: (headers, { getState }) => {
@@ -23,7 +27,6 @@ const rawBaseQuery = fetchBaseQuery({
     },
 })
 
-// Backend 401 qaytarsa (token bitib və ya səhvdir) - logout et
 const baseQueryWithLogout: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
     args,
     api,
@@ -36,7 +39,6 @@ const baseQueryWithLogout: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
     return result
 }
 
-// Boş filtrləri (undefined, '') sorğudan çıxart
 function toQueryParams(filters: CourseFilters) {
     return Object.fromEntries(
         Object.entries(filters).filter(([, value]) => value !== undefined && value !== ''),
@@ -48,8 +50,6 @@ export const apiSlice = createApi({
     baseQuery: baseQueryWithLogout,
     tagTypes: ['Course', 'Category', 'Section', 'Lesson', 'Enrollment', 'Progress', 'Review', 'User', 'Stats'],
     endpoints: (builder) => ({
-        // ---------- Auth ----------
-        // POST /api/auth/login
         login: builder.mutation<AuthResponse, LoginRequest>({
             query: (body) => ({
                 url: '/api/auth/login',
@@ -57,7 +57,6 @@ export const apiSlice = createApi({
                 body,
             }),
         }),
-        // POST /api/auth/register
         register: builder.mutation<AuthResponse, RegisterRequest>({
             query: (body) => ({
                 url: '/api/auth/register',
@@ -66,8 +65,6 @@ export const apiSlice = createApi({
             }),
         }),
 
-        // ---------- Courses ----------
-        // GET /api/courses?keyword=...&categoryId=...
         getCourses: builder.query<CourseResponse[], CourseFilters>({
             query: (filters) => ({
                 url: '/api/courses',
@@ -75,12 +72,47 @@ export const apiSlice = createApi({
             }),
             providesTags: ['Course'],
         }),
+        getCourse: builder.query<CourseResponse, number>({
+            query: (id) => `/api/courses/${id}`,
+            providesTags: ['Course'],
+        }),
+        getCourseSections: builder.query<SectionResponse[], number>({
+            query: (courseId) => `/api/courses/${courseId}/sections`,
+            providesTags: ['Section'],
+        }),
+        getSectionLessons: builder.query<LessonResponse[], number>({
+            query: (sectionId) => `/api/sections/${sectionId}/lessons`,
+            providesTags: ['Lesson'],
+        }),
 
-        // ---------- Categories ----------
-        // GET /api/categories
         getCategories: builder.query<CategoryResponse[], void>({
             query: () => '/api/categories',
             providesTags: ['Category'],
+        }),
+
+        getStudentEnrollments: builder.query<EnrollmentResponse[], number>({
+            query: (studentId) => `/api/students/${studentId}/enrollments`,
+            providesTags: ['Enrollment'],
+        }),
+        enroll: builder.mutation<EnrollmentResponse, number>({
+            query: (courseId) => ({
+                url: `/api/courses/${courseId}/enrollments`,
+                method: 'POST',
+            }),
+            invalidatesTags: ['Enrollment', 'Lesson'],
+        }),
+
+        getCourseReviews: builder.query<ReviewResponse[], number>({
+            query: (courseId) => `/api/courses/${courseId}/reviews`,
+            providesTags: ['Review'],
+        }),
+        createReview: builder.mutation<ReviewResponse, { courseId: number; body: ReviewRequest }>({
+            query: ({ courseId, body }) => ({
+                url: `/api/courses/${courseId}/reviews`,
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: ['Review', 'Course'],
         }),
     }),
 })
@@ -89,5 +121,12 @@ export const {
     useLoginMutation,
     useRegisterMutation,
     useGetCoursesQuery,
+    useGetCourseQuery,
+    useGetCourseSectionsQuery,
+    useGetSectionLessonsQuery,
     useGetCategoriesQuery,
+    useGetStudentEnrollmentsQuery,
+    useEnrollMutation,
+    useGetCourseReviewsQuery,
+    useCreateReviewMutation,
 } = apiSlice

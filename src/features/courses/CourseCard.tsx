@@ -1,40 +1,15 @@
 import { Link } from 'react-router'
-import { BarChart3, BookOpen, Briefcase, Code2, Languages, Palette } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
 import RatingStars from '../../components/RatingStars'
-import type { CourseResponse, Level } from '../../types'
-
-const categoryIcons: Record<string, LucideIcon> = {
-    programming: Code2,
-    design: Palette,
-    business: Briefcase,
-    'data science': BarChart3,
-    languages: Languages,
-}
-
-const levelBadges: Record<Level, string> = {
-    BEGINNER: 'badge-success',
-    INTERMEDIATE: 'badge-warning',
-    ADVANCED: 'badge-accent',
-}
-
-function formatLevel(level: Level) {
-    return level.charAt(0) + level.slice(1).toLowerCase()
-}
+import type { CourseResponse } from '../../types'
+import { formatLevel, formatPrice, getInitials } from '../../utils/format'
+import { getCategoryIcon, levelBadges } from './courseUi'
 
 interface CourseCardProps {
     course: CourseResponse
 }
 
 function CourseCard({ course }: CourseCardProps) {
-    const Icon = categoryIcons[course.categoryName.toLowerCase()] ?? BookOpen
-
-    const initials = course.teacherName
-        .split(' ')
-        .map((part) => part[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase()
+    const Icon = getCategoryIcon(course.categoryName)
 
     return (
         <Link
@@ -58,7 +33,7 @@ function CourseCard({ course }: CourseCardProps) {
                 <div className="flex items-center gap-2 text-sm">
                     <div className="avatar avatar-placeholder">
                         <div className="w-7 rounded-full bg-primary/20 text-primary">
-                            <span className="text-xs font-bold">{initials}</span>
+                            <span className="text-xs font-bold">{getInitials(course.teacherName)}</span>
                         </div>
                     </div>
                     <span className="opacity-80">{course.teacherName}</span>
@@ -74,7 +49,7 @@ function CourseCard({ course }: CourseCardProps) {
             </span>
                     </div>
                     <span className={`font-extrabold ${course.price === 0 ? 'text-success' : 'text-primary'}`}>
-            {course.price === 0 ? 'Free' : `$${course.price.toFixed(2)}`}
+            {formatPrice(course.price)}
           </span>
                 </div>
             </div>

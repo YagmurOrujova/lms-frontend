@@ -1,17 +1,14 @@
-// Backend-dəki enum-ların qarşılığı
 export type Role = 'STUDENT' | 'TEACHER' | 'ADMIN'
 export type Level = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED'
+export type EnrollmentStatus = 'ACTIVE' | 'COMPLETED'
 
-// Qeydiyyatda ADMIN seçmək olmaz (backend 400 qaytarır)
 export type RegisterRole = Exclude<Role, 'ADMIN'>
 
-// POST /api/auth/login body
 export interface LoginRequest {
     email: string
     password: string
 }
 
-// POST /api/auth/register body
 export interface RegisterRequest {
     fullName: string
     email: string
@@ -19,7 +16,6 @@ export interface RegisterRequest {
     role: RegisterRole
 }
 
-// POST /api/auth/login və /register cavabı
 export interface AuthResponse {
     token: string
     userId: number
@@ -28,13 +24,11 @@ export interface AuthResponse {
     role: Role
 }
 
-// GET /api/categories
 export interface CategoryResponse {
     id: number
     name: string
 }
 
-// GET /api/courses
 export interface CourseResponse {
     id: number
     title: string
@@ -50,7 +44,6 @@ export interface CourseResponse {
     reviewCount: number
 }
 
-// GET /api/courses üçün axtarış və filtrlər (hamısı ixtiyari)
 export interface CourseFilters {
     keyword?: string
     categoryId?: number
@@ -60,7 +53,56 @@ export interface CourseFilters {
     minRating?: number
 }
 
-// Backend-in GlobalExceptionHandler-dən gələn xəta forması
+export interface SectionResponse {
+    id: number
+    title: string
+    orderIndex: number
+    courseId: number
+}
+
+export interface LessonResponse {
+    id: number
+    title: string
+    content: string | null
+    videoUrl: string | null
+    orderIndex: number
+    sectionId: number
+}
+
+export interface EnrollmentResponse {
+    id: number
+    studentId: number
+    studentName: string
+    courseId: number
+    courseTitle: string
+    status: EnrollmentStatus
+    enrolledAt: string
+}
+
+export interface ProgressResponse {
+    enrollmentId: number
+    courseId: number
+    totalLessons: number
+    completedLessons: number
+    percentage: number
+    status: EnrollmentStatus
+}
+
+export interface ReviewRequest {
+    rating: number
+    comment: string
+}
+
+export interface ReviewResponse {
+    id: number
+    studentId: number
+    studentName: string
+    courseId: number
+    rating: number
+    comment: string | null
+    createdAt: string
+}
+
 export interface ApiError {
     status: number
     error: string
