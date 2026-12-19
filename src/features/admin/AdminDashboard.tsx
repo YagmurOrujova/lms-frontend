@@ -3,6 +3,8 @@ import { useGetAdminStatsQuery, useGetUsersQuery } from '../api/apiSlice'
 import type { Role } from '../../types'
 import { formatDate, getInitials } from '../../utils/format'
 import { roleBadges, roleLabels } from './adminUi'
+import UsersTable from './UsersTable'
+import CategoriesManager from './CategoriesManager'
 
 const roles: Role[] = ['STUDENT', 'TEACHER', 'ADMIN']
 
@@ -122,6 +124,10 @@ function AdminDashboard() {
                     </ul>
                 </section>
             </div>
+
+            <UsersTable />
+
+            <CategoriesManager />
         </div>
     )
 }
