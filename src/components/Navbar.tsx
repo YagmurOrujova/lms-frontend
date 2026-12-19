@@ -12,7 +12,15 @@ import {
 import { useAppDispatch, useAppSelector } from '../app/hooks'
 import { logout } from '../features/auth/authSlice'
 import { apiSlice } from '../features/api/apiSlice'
+import { getInitials } from '../utils/format'
 import Logo from './Logo'
+
+function closeMenu() {
+    const active = document.activeElement
+    if (active instanceof HTMLElement) {
+        active.blur()
+    }
+}
 
 function Navbar() {
     const { token, fullName, role } = useAppSelector((state) => state.auth)
@@ -25,27 +33,20 @@ function Navbar() {
         navigate('/')
     }
 
-    const initials = (fullName ?? '')
-        .split(' ')
-        .map((part) => part[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase()
-
     const linkClass = ({ isActive }: { isActive: boolean }) =>
         isActive ? 'text-primary font-semibold' : ''
 
     const menuItems = (
         <>
             <li>
-                <NavLink to="/" end className={linkClass}>
+                <NavLink to="/" end className={linkClass} onClick={closeMenu}>
                     <BookOpen className="w-4 h-4" />
                     Courses
                 </NavLink>
             </li>
             {role === 'STUDENT' && (
                 <li>
-                    <NavLink to="/my-courses" className={linkClass}>
+                    <NavLink to="/my-courses" className={linkClass} onClick={closeMenu}>
                         <GraduationCap className="w-4 h-4" />
                         My Courses
                     </NavLink>
@@ -53,7 +54,7 @@ function Navbar() {
             )}
             {role === 'TEACHER' && (
                 <li>
-                    <NavLink to="/teacher" className={linkClass}>
+                    <NavLink to="/teacher" className={linkClass} onClick={closeMenu}>
                         <Presentation className="w-4 h-4" />
                         Teacher Panel
                     </NavLink>
@@ -61,7 +62,7 @@ function Navbar() {
             )}
             {role === 'ADMIN' && (
                 <li>
-                    <NavLink to="/admin" className={linkClass}>
+                    <NavLink to="/admin" className={linkClass} onClick={closeMenu}>
                         <LayoutDashboard className="w-4 h-4" />
                         Admin Dashboard
                     </NavLink>
@@ -80,7 +81,7 @@ function Navbar() {
                         </div>
                         <ul
                             tabIndex={0}
-                            className="menu dropdown-content glass-panel rounded-box z-10 mt-3 w-56 p-2 shadow-xl"
+                            className="menu dropdown-content bg-base-100 border border-base-content/10 rounded-box z-10 mt-3 w-56 p-2 shadow-xl"
                         >
                             {menuItems}
                         </ul>
@@ -100,7 +101,7 @@ function Navbar() {
                             <div className="flex items-center gap-2">
                                 <div className="avatar avatar-placeholder">
                                     <div className="w-9 rounded-full bg-linear-to-br from-primary to-secondary text-white">
-                                        <span className="text-sm font-bold">{initials}</span>
+                                        <span className="text-sm font-bold">{getInitials(fullName ?? '')}</span>
                                     </div>
                                 </div>
                                 <div className="hidden sm:flex flex-col leading-tight">

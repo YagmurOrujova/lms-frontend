@@ -11,7 +11,7 @@ interface CourseCompletedModalProps {
 function CourseCompletedModal({ open, courseId, courseTitle, onClose }: CourseCompletedModalProps) {
     return (
         <div className={`modal ${open ? 'modal-open' : ''}`} role="dialog" aria-modal="true">
-            <div className="modal-box glass-panel relative overflow-hidden text-center">
+            <div className="modal-box bg-base-100 border border-base-content/10 shadow-2xl relative overflow-hidden text-center">
                 <div className="pointer-events-none absolute -top-16 -left-16 w-48 h-48 rounded-full bg-primary/30 blur-3xl"></div>
                 <div className="pointer-events-none absolute -bottom-16 -right-16 w-48 h-48 rounded-full bg-accent/25 blur-3xl"></div>
 
@@ -36,7 +36,7 @@ function CourseCompletedModal({ open, courseId, courseTitle, onClose }: CourseCo
                     </div>
                 </div>
             </div>
-            <button type="button" className="modal-backdrop" onClick={onClose} aria-label="Close"></button>
+            <button type="button" className="modal-backdrop bg-black/60" onClick={onClose} aria-label="Close"></button>
         </div>
     )
 }

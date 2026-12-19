@@ -1,8 +1,27 @@
-import { Outlet } from 'react-router'
+import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router'
 import Navbar from './Navbar'
 import Logo from './Logo'
 
+const pageTitles: { prefix: string; title: string }[] = [
+    { prefix: '/admin', title: 'Admin Dashboard' },
+    { prefix: '/teacher', title: 'Teacher Panel' },
+    { prefix: '/my-courses', title: 'My Courses' },
+    { prefix: '/learn', title: 'Learning' },
+    { prefix: '/courses', title: 'Course' },
+    { prefix: '/login', title: 'Log in' },
+    { prefix: '/register', title: 'Create account' },
+]
+
 function Layout() {
+    const { pathname } = useLocation()
+
+    useEffect(() => {
+        window.scrollTo(0, 0)
+        const match = pageTitles.find((page) => pathname.startsWith(page.prefix))
+        document.title = match ? `${match.title} · LMS` : 'LMS · Online Course Platform'
+    }, [pathname])
+
     return (
         <div className="min-h-screen flex flex-col">
             <Navbar />
