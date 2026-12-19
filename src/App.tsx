@@ -10,6 +10,8 @@ import ProtectedRoute from './features/auth/ProtectedRoute'
 import MyCoursesPage from './features/learning/MyCoursesPage'
 import LearnPage from './features/learning/LearnPage'
 import TeacherDashboard from './features/teacher/TeacherDashboard'
+import CreateCoursePage from './features/teacher/CreateCoursePage'
+import ManageCoursePage from './features/teacher/ManageCoursePage'
 import AdminDashboard from './features/admin/AdminDashboard'
 
 function App() {
@@ -34,6 +36,8 @@ function App() {
 
                 <Route element={<ProtectedRoute roles={['TEACHER']} />}>
                     <Route path="teacher" element={<TeacherDashboard />} />
+                    <Route path="teacher/courses/new" element={<CreateCoursePage />} />
+                    <Route path="teacher/courses/:id" element={<ManageCoursePage />} />
                 </Route>
 
                 <Route element={<ProtectedRoute roles={['ADMIN']} />}>

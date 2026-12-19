@@ -24,9 +24,21 @@ export interface AuthResponse {
     role: Role
 }
 
+export interface CategoryRequest {
+    name: string
+}
+
 export interface CategoryResponse {
     id: number
     name: string
+}
+
+export interface CourseRequest {
+    title: string
+    description: string
+    price: number
+    level: Level
+    categoryId: number
 }
 
 export interface CourseResponse {
@@ -53,11 +65,21 @@ export interface CourseFilters {
     minRating?: number
 }
 
+export interface SectionRequest {
+    title: string
+}
+
 export interface SectionResponse {
     id: number
     title: string
     orderIndex: number
     courseId: number
+}
+
+export interface LessonRequest {
+    title: string
+    content: string
+    videoUrl?: string
 }
 
 export interface LessonResponse {
@@ -101,6 +123,21 @@ export interface ReviewResponse {
     rating: number
     comment: string | null
     createdAt: string
+}
+
+export interface UserResponse {
+    id: number
+    fullName: string
+    email: string
+    role: Role
+    createdAt: string
+}
+
+export interface StatsResponse {
+    totalUsers: number
+    totalCourses: number
+    totalEnrollments: number
+    totalReviews: number
 }
 
 export interface ApiError {

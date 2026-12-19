@@ -4,17 +4,24 @@ import type { RootState } from '../../app/store'
 import { logout } from '../auth/authSlice'
 import type {
     AuthResponse,
+    CategoryRequest,
     CategoryResponse,
     CourseFilters,
+    CourseRequest,
     CourseResponse,
     EnrollmentResponse,
+    LessonRequest,
     LessonResponse,
     LoginRequest,
     ProgressResponse,
     RegisterRequest,
     ReviewRequest,
     ReviewResponse,
+    Role,
+    SectionRequest,
     SectionResponse,
+    StatsResponse,
+    UserResponse,
 } from '../../types'
 
 const rawBaseQuery = fetchBaseQuery({
@@ -77,10 +84,28 @@ export const apiSlice = createApi({
             query: (id) => `/api/courses/${id}`,
             providesTags: ['Course'],
         }),
+        createCourse: builder.mutation<CourseResponse, CourseRequest>({
+            query: (body) => ({
+                url: '/api/courses',
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: ['Course', 'Stats'],
+        }),
+
         getCourseSections: builder.query<SectionResponse[], number>({
             query: (courseId) => `/api/courses/${courseId}/sections`,
             providesTags: ['Section'],
         }),
+        createSection: builder.mutation<SectionResponse, { courseId: number; body: SectionRequest }>({
+            query: ({ courseId, body }) => ({
+                url: `/api/courses/${courseId}/sections`,
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: ['Section'],
+        }),
+
         getSectionLessons: builder.query<LessonResponse[], number>({
             query: (sectionId) => `/api/sections/${sectionId}/lessons`,
             providesTags: ['Lesson'],
@@ -96,10 +121,26 @@ export const apiSlice = createApi({
             },
             providesTags: ['Lesson'],
         }),
+        createLesson: builder.mutation<LessonResponse, { sectionId: number; body: LessonRequest }>({
+            query: ({ sectionId, body }) => ({
+                url: `/api/sections/${sectionId}/lessons`,
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: ['Lesson', 'Progress'],
+        }),
 
         getCategories: builder.query<CategoryResponse[], void>({
             query: () => '/api/categories',
             providesTags: ['Category'],
+        }),
+        createCategory: builder.mutation<CategoryResponse, CategoryRequest>({
+            query: (body) => ({
+                url: '/api/categories',
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: ['Category'],
         }),
 
         getStudentEnrollments: builder.query<EnrollmentResponse[], number>({
@@ -111,7 +152,7 @@ export const apiSlice = createApi({
                 url: `/api/courses/${courseId}/enrollments`,
                 method: 'POST',
             }),
-            invalidatesTags: ['Enrollment', 'Lesson'],
+            invalidatesTags: ['Enrollment', 'Lesson', 'Stats'],
         }),
 
         getProgress: builder.query<ProgressResponse, number>({
@@ -140,7 +181,31 @@ export const apiSlice = createApi({
                 method: 'POST',
                 body,
             }),
-            invalidatesTags: ['Review', 'Course'],
+            invalidatesTags: ['Review', 'Course', 'Stats'],
+        }),
+
+        getAdminStats: builder.query<StatsResponse, void>({
+            query: () => '/api/admin/stats',
+            providesTags: ['Stats'],
+        }),
+        getUsers: builder.query<UserResponse[], void>({
+            query: () => '/api/admin/users',
+            providesTags: ['User'],
+        }),
+        updateUserRole: builder.mutation<UserResponse, { userId: number; role: Role }>({
+            query: ({ userId, role }) => ({
+                url: `/api/admin/users/${userId}/role`,
+                method: 'PATCH',
+                body: { role },
+            }),
+            invalidatesTags: ['User'],
+        }),
+        deleteUser: builder.mutation<void, number>({
+            query: (userId) => ({
+                url: `/api/admin/users/${userId}`,
+                method: 'DELETE',
+            }),
+            invalidatesTags: ['User', 'Stats'],
         }),
     }),
 })
@@ -150,10 +215,14 @@ export const {
     useRegisterMutation,
     useGetCoursesQuery,
     useGetCourseQuery,
+    useCreateCourseMutation,
     useGetCourseSectionsQuery,
+    useCreateSectionMutation,
     useGetSectionLessonsQuery,
     useGetLessonsBySectionsQuery,
+    useCreateLessonMutation,
     useGetCategoriesQuery,
+    useCreateCategoryMutation,
     useGetStudentEnrollmentsQuery,
     useEnrollMutation,
     useGetProgressQuery,
@@ -161,4 +230,8 @@ export const {
     useCompleteLessonMutation,
     useGetCourseReviewsQuery,
     useCreateReviewMutation,
+    useGetAdminStatsQuery,
+    useGetUsersQuery,
+    useUpdateUserRoleMutation,
+    useDeleteUserMutation,
 } = apiSlice
